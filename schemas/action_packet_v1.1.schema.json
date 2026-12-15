@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorpce.com/schemas/action_packet_v1.1.schema.json",
+  "title": "ActionPacket v1.1",
+  "type": "object",
+  "required": ["ok", "schema", "trace_id", "lang", "route_target", "route_stage", "tasks", "outbound_privacy"],
+  "additionalProperties": false,
+  "properties": {
+    "ok": { "type": "boolean" },
+    "schema": { "const": "action_packet_v1.1" },
+    "trace_id": { "type": "string" },
+    "lang": { "enum": ["zh", "en"] },
+    "route_target": {
+      "enum": [
+        "OPERATOR",
+        "LOCAL_BRAIN",
+        "EXTERNAL_BRAIN",
+        "ASK_USER",
+        "OVERLAY_GUIDANCE",
+        "SPLIT_OPERATOR_AND_LOCAL",
+        "RECORD_CONSTRAINT"
+      ]
+    },
+    "route_stage": {
+      "type": "string",
+      "description": "Coarse-grained status code ('OK' or 'ERROR' in production builds; internal stage codes omitted)."
+    },
+    "overlay_blocked": { "type": "boolean" },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["segment_text", "card_id", "card_name", "overlay_status", "safety_tier", "require_user_confirm"],
+        "additionalProperties": false,
+        "properties": {
+          "segment_text": { "type": "string" },
+          "card_id": { "type": "string" },
+          "card_name": { "type": "string" },
+          "named_app": { "type": ["string", "null"] },
+          "resolved_pkg": { "type": ["string", "null"] },
+          "overlay_status": { "enum": ["AVAILABLE", "NOT_INSTALLED", "UNRELEASED"] },
+          "safety_tier": {
+            "enum": ["T0_INSTANT", "T1_SOFT_NOTICE", "T2_CONFIRM_REQUIRED", "RULE_CARD"],
+            "description": "Canonical safety tier wire enum emitted by Mirror-Router (T0_INSTANT, T1_SOFT_NOTICE, T2_CONFIRM_REQUIRED, RULE_CARD)."
+          },
+          "require_user_confirm": { "type": "boolean" },
+          "confirm_reason": { "type": ["string", "null"] },
+          "execution_domain": { "type": "string" },
+          "mirror_feature_id": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "local_cards": { "type": "array", "items": { "type": "string" } },
+    "ask_options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["card_id", "card_name"],
+        "additionalProperties": false,
+        "properties": {
+          "card_id": { "type": "string" },
+          "card_name": { "type": "string" }
+        }
+      }
+    },
+    "outbound_privacy": {
+      "type": "object",
+      "required": ["redacted", "leak_guard_passed", "pii_count", "pii_types"],
+      "additionalProperties": false,
+      "properties": {
+        "redacted": { "type": "boolean" },
+        "redacted_text": { "type": ["string", "null"] },
+        "vault_handle": { "type": ["string", "null"] },
+        "leak_guard_passed": { "type": "boolean" },
+        "pii_count": { "type": "integer", "minimum": 0 },
+        "pii_types": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "required": ["total_ms"],
+      "additionalProperties": false,
+      "description": "Production builds emit only total_ms; internal per-stage timings are omitted.",
+      "properties": {
+        "total_ms": { "type": "number", "minimum": 0.0 }
+      }
+    }
+  }
+}

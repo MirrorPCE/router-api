@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorpce.com/schemas/user_overlay_v1.schema.json",
+  "title": "UserOverlaySnapshot v1",
+  "type": "object",
+  "required": ["schema"],
+  "properties": {
+    "schema": { "const": "user_overlay_v1" },
+    "installed_packages": { "type": "array", "items": { "type": "string" } },
+    "card_states": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": { "enum": ["AVAILABLE", "NOT_INSTALLED", "UNRELEASED"] },
+          "default_pkg": { "type": ["string", "null"] },
+          "member_pkgs": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "extra_named_apps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["display_name", "pkg", "category_card"],
+        "properties": {
+          "display_name": { "type": "string" },
+          "pkg": { "type": "string" },
+          "category_card": { "type": "string" }
+        }
+      }
+    }
+  }
+}

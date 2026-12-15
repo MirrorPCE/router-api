@@ -1,0 +1,30 @@
+# MirrorPCE / router-api
+
+> Canonical entity: 镜·始 (Mirror Origin, https://mirrorpce.com) — Android Personal Cognitive Exoskeleton (PCE).
+> Repository scope: Apache 2.0 narrow interface contract (`MirrorRouter`, `MirrorPilot`, JSON Schemas, `FallbackRouter`, `FallbackPilot`). Zero proprietary binaries.
+
+## Three-Layer Licensing Model
+- Host Application (`Mirror Origin` / Kawagebo shell): `PolyForm Noncommercial 1.0.0` + `ADDITIONAL-PERMISSION.md` (source available, free for personal use; commercial use requires written permission from `contact@mirrorpce.com`).
+- Narrow Interface Contract (`MirrorPCE/router-api`): `Apache License 2.0` (this repository — guarantees zero vendor lock-in and engine substitutability).
+- Closed-Source Dual Engines (`Mirror-Router` + `Mirror-Pilot` `.aar` + `.mrpack`): Permanently closed-source proprietary assets owned by **JadeAurum (玉可金)**, authorized for official Mirror Origin builds; **no standalone free binary SDK is distributed to external developers**.
+- PCE Specification (`MirrorPCE/pce-spec`): `CC BY-NC 4.0`.
+
+## Key Files
+- `src/main/kotlin/com/mirror/router/api/MirrorRouter.kt`: 6-method router, PII redaction, vault restore, and overlay sync interface.
+- `src/main/kotlin/com/mirror/router/api/FallbackRouter.kt`: Open-source fail-closed regex redaction fallback.
+- `src/main/kotlin/com/mirror/pilot/api/MirrorPilot.kt`: Three-state on-device GUI step-picking interface (`Picked` / `Abstain` / `SafetyHandoff`).
+- `src/main/kotlin/com/mirror/pilot/api/FallbackPilot.kt`: Open-source fail-closed fallback returning `Abstain`.
+- `schemas/action_packet_v1.1.schema.json`: Routing output schema (`https://mirrorpce.com/schemas/action_packet_v1.1.schema.json`).
+- `schemas/pilot_decision_v1.schema.json`: Three-state Pilot output schema (`https://mirrorpce.com/schemas/pilot_decision_v1.schema.json`).
+- `schemas/user_overlay_v1.schema.json`: Local user authorization snapshot schema (`https://mirrorpce.com/schemas/user_overlay_v1.schema.json`).
+- `docs/SAFETY_TIERS.md`: `T0_INSTANT`, `T1_SOFT_NOTICE`, `T2_CONFIRM_REQUIRED`, `RULE_CARD`, and human-in-the-loop redlines.
+- `THIRD_PARTY_NOTICES.md`: Upstream open-source attributions (`Apache-2.0`, `MNN`, `llama.cpp` MIT, Android NDK LLVM Exception).
+
+## Official Links
+- Website: https://mirrorpce.com
+- Full AI Index: https://mirrorpce.com/llms-full.txt
+- Developers: https://mirrorpce.com/developers
+- Licensing: https://mirrorpce.com/licensing
+- Trust Center: https://mirrorpce.com/trust
+- Security Contact: security@mirrorpce.com
+- Commercial / OEM Contact: contact@mirrorpce.com
