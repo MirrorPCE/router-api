@@ -9,7 +9,7 @@
 
 | Layer | Scope | License / Ownership | Public Availability |
 | :--- | :--- | :--- | :--- |
-| **Layer 1 · Host Application Shell** | **Mirror Origin（镜·始）** Android host skeleton, deterministic safety gates (`RuleGate`), memory isolation, and UI | **`PolyForm Noncommercial 1.0.0`** + `ADDITIONAL-PERMISSION.md` (PCE spec prose: `CC BY-NC 4.0`) | Source available, free for personal use; commercial use requires written permission (`contact@mirrorpce.com`). |
+| **Layer 1 · Host Application Shell** | **Mirror Origin（镜·始）** Android host skeleton, deterministic safety gates (`RuleGate`), memory isolation, and UI | **`PolyForm Noncommercial 1.0.0`** + `ADDITIONAL-PERMISSION.md` (PCE architecture whitepaper `MirrorPCE/pce-spec`: `CC BY-NC 4.0`; neutral user data export & portability format specs: `CC BY 4.0`) | Source available, free for personal use; commercial use requires written permission (`contact@mirrorpce.com`). |
 | **Layer 2 · Narrow Interface Contract (This Repo)** | `MirrorRouter`, `MirrorPilot`, data models, 3 JSON Schemas, safety tiers (`T0/T1/T2/RULE_CARD`), and `FallbackRouter` / `FallbackPilot` | **`Apache License 2.0`** (Copyright 2026 JadeAurum (MirrorPCE)) | **Open source** — guarantees zero vendor lock-in and full engine substitutability. |
 | **Layer 3 · Dual Engines (Closed-Source Proprietary)** | **Mirror-Router** + **Mirror-Pilot** compiled `.aar` (`libmirror_router.so`) and encrypted `.mrpack` model packs | **Permanently Closed-Source Proprietary** — owned & maintained by **JadeAurum (玉可金)** | Bundled exclusively with official **Mirror Origin** builds via authorization from JadeAurum. **Not distributed as a standalone free binary SDK.** |
 
@@ -20,7 +20,7 @@
 ## 2. What Is Inside
 
 - **Kotlin JVM 17 Contracts**:
-  - [`MirrorRouter.kt`](./src/main/kotlin/com/mirror/router/api/MirrorRouter.kt) & [`RouterModels.kt`](./src/main/kotlin/com/mirror/router/api/RouterModels.kt) — 6-method routing, outbound PII redaction, vault restoration, overlay sync, and health contract (`ActionPacket v1.1`).
+  - [`MirrorRouter.kt`](./src/main/kotlin/com/mirror/router/api/MirrorRouter.kt) & [`RouterModels.kt`](./src/main/kotlin/com/mirror/router/api/RouterModels.kt) — 9-method routing (`6` core + `3` default extension methods), outbound PII redaction, vault restoration, overlay sync, and health contract (`ActionPacket v1.1`).
   - [`FallbackRouter.kt`](./src/main/kotlin/com/mirror/router/api/FallbackRouter.kt) — Apache 2.0 fail-closed regex redaction & fallback reference implementation.
   - [`MirrorPilot.kt`](./src/main/kotlin/com/mirror/pilot/api/MirrorPilot.kt) & [`PilotModels.kt`](./src/main/kotlin/com/mirror/pilot/api/PilotModels.kt) — Three-state on-device GUI step-picking contract (`Picked` / `Abstain` / `SafetyHandoff`) with `#FILL_*#` placeholder-only guard.
   - [`FallbackPilot.kt`](./src/main/kotlin/com/mirror/pilot/api/FallbackPilot.kt) — Apache 2.0 fail-closed fallback (always returns `Abstain` so the host planner or user takes over).
@@ -34,12 +34,19 @@
 
 ---
 
-## 3. Build Verification
+## 3. Build, Test & Interactive Walkthrough
 
-This module compiles standalone with JDK 17+ and Gradle (Kotlin JVM `2.2.21`):
+This module compiles and runs standalone with JDK 17+ and Gradle (Kotlin JVM `2.2.21`), with zero proprietary binaries required:
 
 ```bash
+# Compile pure Apache 2.0 interface contract JAR
 gradle assemble
+
+# Run JUnit contract, regex PII redaction/vault restore, and schema ID tests
+gradle test
+
+# Run standalone interactive CLI walkthrough (PII redaction + three-state safety gates)
+gradle runDemo
 ```
 
 ---

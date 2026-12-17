@@ -17,3 +17,23 @@ kotlin {
         jvmTarget.set(JvmTarget.JVM_17)
     }
 }
+
+val demoSourceSet = sourceSets.create("demo") {
+    compileClasspath += sourceSets["main"].output + configurations["runtimeClasspath"]
+    runtimeClasspath += output + compileClasspath
+}
+
+dependencies {
+    testImplementation(kotlin("test"))
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+tasks.register<JavaExec>("runDemo") {
+    group = "application"
+    description = "Runs the standalone Apache 2.0 contract, PII redaction, and three-state safety demo."
+    classpath = demoSourceSet.runtimeClasspath
+    mainClass.set("com.mirror.router.api.demo.ContractDemoKt")
+}

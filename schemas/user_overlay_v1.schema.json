@@ -6,6 +6,7 @@
   "required": ["schema"],
   "properties": {
     "schema": { "const": "user_overlay_v1" },
+    "derive_from_installed": { "type": "boolean" },
     "installed_packages": { "type": "array", "items": { "type": "string" } },
     "card_states": {
       "type": "object",

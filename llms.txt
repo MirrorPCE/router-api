@@ -7,10 +7,12 @@
 - Host Application (`Mirror Origin` / Kawagebo shell): `PolyForm Noncommercial 1.0.0` + `ADDITIONAL-PERMISSION.md` (source available, free for personal use; commercial use requires written permission from `contact@mirrorpce.com`).
 - Narrow Interface Contract (`MirrorPCE/router-api`): `Apache License 2.0` (this repository — guarantees zero vendor lock-in and engine substitutability).
 - Closed-Source Dual Engines (`Mirror-Router` + `Mirror-Pilot` `.aar` + `.mrpack`): Permanently closed-source proprietary assets owned by **JadeAurum (玉可金)**, authorized for official Mirror Origin builds; **no standalone free binary SDK is distributed to external developers**.
-- PCE Specification (`MirrorPCE/pce-spec`): `CC BY-NC 4.0`.
+- PCE Architecture Whitepaper (`MirrorPCE/pce-spec`): `CC BY-NC 4.0`; Neutral User Data Export & Portability Format Specifications: `CC BY 4.0`.
 
 ## Key Files
-- `src/main/kotlin/com/mirror/router/api/MirrorRouter.kt`: 6-method router, PII redaction, vault restore, and overlay sync interface.
+- `src/main/kotlin/com/mirror/router/api/MirrorRouter.kt`: 9-method (`6` core + `3` default extension methods) router, PII redaction, vault restore, and overlay sync interface.
+- `src/test/kotlin/com/mirror/router/api/RouterContractTest.kt`: JUnit contract, PII redaction/restore, and schema verification suite (`gradle test`).
+- `src/demo/kotlin/com/mirror/router/api/demo/ContractDemo.kt`: Standalone CLI walkthrough (`gradle runDemo`).
 - `src/main/kotlin/com/mirror/router/api/FallbackRouter.kt`: Open-source fail-closed regex redaction fallback.
 - `src/main/kotlin/com/mirror/pilot/api/MirrorPilot.kt`: Three-state on-device GUI step-picking interface (`Picked` / `Abstain` / `SafetyHandoff`).
 - `src/main/kotlin/com/mirror/pilot/api/FallbackPilot.kt`: Open-source fail-closed fallback returning `Abstain`.
