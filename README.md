@@ -1,7 +1,20 @@
 # MirrorPCE `router-api`
 
 > **Narrow, open-source interface contract (`Apache License 2.0`)** connecting **Mirror Origin（镜·始）** and compatible Personal Cognitive Exoskeleton (PCE) hosts to interchangeable on-device routing, outbound privacy redaction, and GUI step-picking engines.  
-> Official site: **[mirrorpce.com](https://mirrorpce.com)** · Developers: **[mirrorpce.com/developers](https://mirrorpce.com/developers)** · Licensing: **[mirrorpce.com/licensing](https://mirrorpce.com/licensing)**
+> Official site: **[mirrorpce.com/en](https://mirrorpce.com/en)** · Developers: **[mirrorpce.com/en/developers](https://mirrorpce.com/en/developers)** · Licensing: **[mirrorpce.com/en/licensing](https://mirrorpce.com/en/licensing)**
+
+### At a Glance (15-Second Summary)
+
+- **What this repo is**: Pure Kotlin (JVM 17) narrow interface contracts (`MirrorRouter`, `MirrorPilot`), three Draft 2020-12 JSON Schemas, and Apache 2.0 fail-closed fallbacks (`FallbackRouter`, `FallbackPilot`) decoupling PCE hosts from interchangeable on-device routing, PII redaction, and GUI step-picking engines.
+- **Verify locally in one command** (JDK 17+, Gradle Wrapper 8.13 included, zero proprietary binaries or API keys required):
+  ```bash
+  ./gradlew test
+  ```
+- **Current status & honest boundaries (as of 2026-12)**:
+  - The **Mirror Origin** Android 12+ host application is still in pre-launch real-device stabilization; **no public APK download is open yet** (release notice waitlist: [mirrorpce.com/en/download](https://mirrorpce.com/en/download)).
+  - Dual-device benchmark figures published in our docs come from **internal controlled team tests**; **no independent third-party security audit has been completed yet**.
+  - This repository contains **only** the Apache 2.0 interface contracts, schemas, and fallbacks—never closed-source `.aar` / `.mrpack` / `.so` artifacts.
+- **English links**: Interactive WebView safety state-machine lab: **[mirrorpce.com/en/labs/webview-safety](https://mirrorpce.com/en/labs/webview-safety)** · Developer docs: **[mirrorpce.com/en/developers](https://mirrorpce.com/en/developers)** · Pre-launch waitlist: **[mirrorpce.com/en/download](https://mirrorpce.com/en/download)**
 
 ---
 
@@ -36,17 +49,17 @@
 
 ## 3. Build, Test & Interactive Walkthrough
 
-This module compiles and runs standalone with JDK 17+ and Gradle (Kotlin JVM `2.2.21`), with zero proprietary binaries required:
+This module compiles and runs standalone with JDK 17+ using the bundled Gradle Wrapper 8.13 (Kotlin JVM `2.2.21`), with zero proprietary binaries required:
 
 ```bash
 # Compile pure Apache 2.0 interface contract JAR
-gradle assemble
+./gradlew assemble
 
 # Run JUnit contract, regex PII redaction/vault restore, and schema ID tests
-gradle test
+./gradlew test
 
 # Run standalone interactive CLI walkthrough (PII redaction + three-state safety gates)
-gradle runDemo
+./gradlew runDemo
 ```
 
 ---
