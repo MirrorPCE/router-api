@@ -17,10 +17,14 @@ data class InitReceipt(
     val packVersion: String? = null,
     val noDiskModelFiles: Boolean = false,
     val hwAesPmull: Boolean = false,
-    val pilotReady: Boolean = false,
+    val stepperReady: Boolean = false,
     val coldTotalMs: Double = 0.0,
     val pssKb: Long = -1
-)
+) {
+    @Deprecated("Renamed to stepperReady", ReplaceWith("stepperReady"))
+    val pilotReady: Boolean
+        get() = stepperReady
+}
 
 data class RouteRequest(
     val text: String,
@@ -108,11 +112,15 @@ data class RouterHealth(
     val packVersion: String? = null,
     val noDiskModelFiles: Boolean = false,
     val engineReady: Boolean = false,
-    val pilotReady: Boolean = false,
+    val stepperReady: Boolean = false,
     val overlayReady: Boolean = false,
     val installedPkgsCount: Int = 0,
     val pssKb: Long = -1
-)
+) {
+    @Deprecated("Renamed to stepperReady", ReplaceWith("stepperReady"))
+    val pilotReady: Boolean
+        get() = stepperReady
+}
 
 data class ResolvedCardMeta(
     val cardId: String,

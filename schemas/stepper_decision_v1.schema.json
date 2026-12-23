@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorpce.com/schemas/stepper_decision_v1.schema.json",
+  "title": "Mirror-Stepper Action Decision v1 (stepper_decision_v1)",
+  "description": "Public 3-state on-device GUI step-picking output contract for Mirror-Stepper. Zero raw PII fill strings permitted; model may only reference #FILL_*# placeholder keys.",
+  "type": "object",
+  "required": [
+    "ok",
+    "schema",
+    "trace_id",
+    "decision_type",
+    "action",
+    "block_id",
+    "fill_key",
+    "scroll_dir",
+    "confidence_tier",
+    "abstain_kind",
+    "redline_kind",
+    "telemetry"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "true for PICKED or SAFETY_HANDOFF; false when failing closed to ABSTAIN."
+    },
+    "schema": {
+      "type": "string",
+      "const": "stepper_decision_v1"
+    },
+    "trace_id": {
+      "type": "string"
+    },
+    "decision_type": {
+      "type": "string",
+      "enum": ["PICKED", "ABSTAIN", "SAFETY_HANDOFF"]
+    },
+    "action": {
+      "type": ["string", "null"],
+      "enum": ["CLICK", "FILL", "SCROLL", "BACK", "DONE", null]
+    },
+    "block_id": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "target_block_id": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Optional target element block_id for host-confirmed send handoff checkpoints."
+    },
+    "target_bounds": {
+      "type": ["array", "null"],
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "type": "integer" }
+    },
+    "fill_key": {
+      "type": ["string", "null"],
+      "pattern": "^#FILL_[A-Za-z0-9_]+#$",
+      "description": "Only placeholder tokens issued by FillTextStore (#FILL_*#); raw user text is forbidden."
+    },
+    "scroll_dir": {
+      "type": ["string", "null"],
+      "enum": ["up", "down", "left", "right", null]
+    },
+    "confidence_tier": {
+      "type": ["string", "null"],
+      "enum": ["HIGH_DIRECT", "GREY_CONFIRM", "LOW_FALLBACK", null]
+    },
+    "abstain_kind": {
+      "type": ["string", "null"],
+      "enum": ["VISION_NEEDED", "REASONING_NEEDED", "ASK_USER", "LOW_CONFIDENCE", "RATE_LIMITED", "OTHER", null]
+    },
+    "redline_kind": {
+      "type": ["string", "null"],
+      "description": "Populated only when decision_type is SAFETY_HANDOFF."
+    },
+    "telemetry": {
+      "type": "object",
+      "required": ["total_ms"],
+      "additionalProperties": false,
+      "properties": {
+        "total_ms": {
+          "type": "number",
+          "minimum": 0.0
+        }
+      }
+    }
+  }
+}

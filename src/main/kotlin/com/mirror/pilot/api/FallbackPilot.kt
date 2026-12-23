@@ -3,13 +3,21 @@
 
 package com.mirror.pilot.api
 
-/**
- * Pure Apache 2.0 open-source fallback when the proprietary Mirror-Pilot asset is absent.
- * Always fails closed to `Abstain` so L4 open-shell planning / user confirmation takes over.
- */
-class FallbackPilot : MirrorPilot {
-    override fun pickStep(request: PilotRequest): PilotDecision =
-        PilotDecision.Abstain(abstainKind = PilotAbstainKind.LOW_CONFIDENCE)
+import com.mirror.stepper.api.FallbackStepper
 
-    override fun isPilotReady(): Boolean = false
+/**
+ * Deprecated Apache 2.0 fallback delegating to [FallbackStepper].
+ */
+@Suppress("DEPRECATION")
+@Deprecated(
+    message = "Renamed to FallbackStepper (com.mirror.stepper.api.FallbackStepper)",
+    replaceWith = ReplaceWith("FallbackStepper", "com.mirror.stepper.api.FallbackStepper")
+)
+class FallbackPilot(
+    private val delegate: FallbackStepper = FallbackStepper()
+) : MirrorPilot {
+    override fun pickStep(request: PilotRequest): PilotDecision =
+        delegate.pickStep(request.toStepperRequest()).toDeprecatedPilotDecision()
+
+    override fun isPilotReady(): Boolean = delegate.isStepperReady()
 }

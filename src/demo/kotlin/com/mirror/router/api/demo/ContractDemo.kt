@@ -3,21 +3,21 @@
 
 package com.mirror.router.api.demo
 
-import com.mirror.pilot.api.BlockBudgetProfile
-import com.mirror.pilot.api.FallbackPilot
-import com.mirror.pilot.api.PilotAction
-import com.mirror.pilot.api.PilotConfidenceTier
-import com.mirror.pilot.api.PilotDecision
-import com.mirror.pilot.api.PilotRequest
 import com.mirror.router.api.FallbackRouter
 import com.mirror.router.api.RouteRequest
 import com.mirror.router.api.RouterInitConfig
+import com.mirror.stepper.api.BlockBudgetProfile
+import com.mirror.stepper.api.FallbackStepper
+import com.mirror.stepper.api.StepperAction
+import com.mirror.stepper.api.StepperConfidenceTier
+import com.mirror.stepper.api.StepperDecision
+import com.mirror.stepper.api.StepperRequest
 
 /**
- * Standalone Apache 2.0 contract walkthrough (`gradle runDemo`).
+ * Standalone Apache 2.0 contract walkthrough (`./gradlew runDemo`).
  * Demonstrates:
  * 1) Fail-closed outbound regex PII redaction and local vault restoration via [FallbackRouter];
- * 2) Three-state GUI step-picking contract (`Picked` / `Abstain` / `SafetyHandoff`) and
+ * 2) Mirror-Stepper three-state GUI step-picking contract (`Picked` / `Abstain` / `SafetyHandoff`) and
  *    `#FILL_*#` placeholder isolation where raw sensitive values never enter the step picker.
  */
 fun main() {
@@ -45,9 +45,9 @@ fun main() {
         println("    restoredText    = ${restored.restoredText}")
     }
 
-    val fallbackPilot = FallbackPilot()
-    val fallbackStep = fallbackPilot.pickStep(
-        PilotRequest(
+    val fallbackStepper = FallbackStepper()
+    val fallbackStep = fallbackStepper.pickStep(
+        StepperRequest(
             goal = "Fill recipient phone slot and stop before final payment",
             appPkg = "com.example.checkout",
             blockBudget = BlockBudgetProfile.COMPACT,
@@ -55,19 +55,19 @@ fun main() {
             traceId = "demo_step_01"
         )
     )
-    println("[4] FallbackPilot open-source decision (zero proprietary weights): $fallbackStep")
+    println("[4] FallbackStepper open-source decision (zero proprietary weights): $fallbackStep")
 
-    val sampleFillStep: PilotDecision = PilotDecision.Picked(
-        action = PilotAction.FILL,
+    val sampleFillStep: StepperDecision = StepperDecision.Picked(
+        action = StepperAction.FILL,
         blockId = 4,
         fillKey = "#FILL_PHONE#",
-        confidenceTier = PilotConfidenceTier.HIGH_DIRECT
+        confidenceTier = StepperConfidenceTier.HIGH_DIRECT
     )
-    val sampleRedlineStop: PilotDecision = PilotDecision.SafetyHandoff(
+    val sampleRedlineStop: StepperDecision = StepperDecision.SafetyHandoff(
         redlineKind = "payment_submit",
         targetBlockId = 12
     )
-    println("[5] Contract three-state examples:")
+    println("[5] Mirror-Stepper contract three-state examples:")
     println("    Placeholder fill (zero raw PII in model context) -> $sampleFillStep")
     println("    Independent OR-Gate human redline stop           -> $sampleRedlineStop")
     println("=== Walkthrough complete. Official Mirror Origin bundles the proprietary dual engines. ===")

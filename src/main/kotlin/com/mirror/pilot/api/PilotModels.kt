@@ -3,11 +3,26 @@
 
 package com.mirror.pilot.api
 
+import com.mirror.stepper.api.StepperAbstainKind
+import com.mirror.stepper.api.StepperAction
+import com.mirror.stepper.api.StepperConfidenceTier
+import com.mirror.stepper.api.StepperDecision
+import com.mirror.stepper.api.StepperRequest
+
 /**
- * On-device GUI step-picking request for Mirror-Pilot.
- * Accepts structured raw UI observation inputs (`rawNodesJson`, `ocrLinesJson`, `screenBoundsJson`)
- * and `#FILL_*#` placeholder keys (never raw sensitive PII literals).
+ * Deprecated compatibility alias for [com.mirror.stepper.api.BlockBudgetProfile].
  */
+@Deprecated(
+    message = "Renamed to com.mirror.stepper.api.BlockBudgetProfile",
+    replaceWith = ReplaceWith("BlockBudgetProfile", "com.mirror.stepper.api.BlockBudgetProfile")
+)
+typealias BlockBudgetProfile = com.mirror.stepper.api.BlockBudgetProfile
+
+@Suppress("DEPRECATION")
+@Deprecated(
+    message = "Renamed to StepperRequest (com.mirror.stepper.api.StepperRequest)",
+    replaceWith = ReplaceWith("StepperRequest", "com.mirror.stepper.api.StepperRequest")
+)
 data class PilotRequest(
     val goal: String,
     val appPkg: String,
@@ -21,14 +36,27 @@ data class PilotRequest(
     val fillKeys: List<String> = emptyList(),
     val fillRoles: Map<String, String> = emptyMap(),
     val traceId: String? = null
-)
-
-enum class BlockBudgetProfile {
-    FULL,
-    COMPACT,
-    TIGHT
+) {
+    fun toStepperRequest(): StepperRequest = StepperRequest(
+        goal = goal,
+        appPkg = appPkg,
+        rawNodesJson = rawNodesJson,
+        ocrLinesJson = ocrLinesJson,
+        screenBoundsJson = screenBoundsJson,
+        activity = activity,
+        blockBudget = blockBudget,
+        skillHint = skillHint,
+        history = history,
+        fillKeys = fillKeys,
+        fillRoles = fillRoles,
+        traceId = traceId
+    )
 }
 
+@Deprecated(
+    message = "Renamed to StepperAction (com.mirror.stepper.api.StepperAction)",
+    replaceWith = ReplaceWith("StepperAction", "com.mirror.stepper.api.StepperAction")
+)
 enum class PilotAction {
     CLICK,
     FILL,
@@ -37,12 +65,20 @@ enum class PilotAction {
     DONE
 }
 
+@Deprecated(
+    message = "Renamed to StepperConfidenceTier (com.mirror.stepper.api.StepperConfidenceTier)",
+    replaceWith = ReplaceWith("StepperConfidenceTier", "com.mirror.stepper.api.StepperConfidenceTier")
+)
 enum class PilotConfidenceTier {
     HIGH_DIRECT,
     GREY_CONFIRM,
     LOW_FALLBACK
 }
 
+@Deprecated(
+    message = "Renamed to StepperAbstainKind (com.mirror.stepper.api.StepperAbstainKind)",
+    replaceWith = ReplaceWith("StepperAbstainKind", "com.mirror.stepper.api.StepperAbstainKind")
+)
 enum class PilotAbstainKind {
     VISION_NEEDED,
     REASONING_NEEDED,
@@ -52,10 +88,11 @@ enum class PilotAbstainKind {
     OTHER
 }
 
-/**
- * Three-state sealed decision matching `origin.operator.StepPicker`.
- * `SAFETY_HANDOFF` never falls back to L4 planners silently.
- */
+@Suppress("DEPRECATION")
+@Deprecated(
+    message = "Renamed to StepperDecision (com.mirror.stepper.api.StepperDecision)",
+    replaceWith = ReplaceWith("StepperDecision", "com.mirror.stepper.api.StepperDecision")
+)
 sealed class PilotDecision {
     data class Picked(
         val action: PilotAction,
@@ -78,4 +115,27 @@ sealed class PilotDecision {
         val targetBounds: List<Int>? = null,
         val totalMs: Double = 0.0
     ) : PilotDecision()
+}
+
+@Suppress("DEPRECATION")
+internal fun StepperDecision.toDeprecatedPilotDecision(): PilotDecision = when (this) {
+    is StepperDecision.Picked -> PilotDecision.Picked(
+        action = PilotAction.valueOf(action.name),
+        blockId = blockId,
+        targetBounds = targetBounds,
+        fillKey = fillKey,
+        scrollDir = scrollDir,
+        confidenceTier = PilotConfidenceTier.valueOf(confidenceTier.name),
+        totalMs = totalMs
+    )
+    is StepperDecision.Abstain -> PilotDecision.Abstain(
+        abstainKind = PilotAbstainKind.valueOf(abstainKind.name),
+        totalMs = totalMs
+    )
+    is StepperDecision.SafetyHandoff -> PilotDecision.SafetyHandoff(
+        redlineKind = redlineKind,
+        targetBlockId = targetBlockId,
+        targetBounds = targetBounds,
+        totalMs = totalMs
+    )
 }

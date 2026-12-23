@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mirrorpce.com/schemas/pilot_decision_v1.schema.json",
-  "title": "Mirror-Pilot Action Decision v1 (pilot_decision_v1)",
-  "description": "Public 3-state on-device GUI step-picking output contract for Mirror-Pilot. Zero raw PII fill strings permitted; model may only reference #FILL_*# placeholder keys.",
+  "title": "Mirror-Pilot Action Decision v1 (Deprecated alias of stepper_decision_v1)",
+  "description": "Deprecated alias of stepper_decision_v1.schema.json kept for backward compatibility. Public 3-state on-device GUI step-picking output contract for Mirror-Stepper (formerly Mirror-Pilot). Zero raw PII fill strings permitted; model may only reference #FILL_*# placeholder keys.",
   "type": "object",
   "required": [
     "ok",

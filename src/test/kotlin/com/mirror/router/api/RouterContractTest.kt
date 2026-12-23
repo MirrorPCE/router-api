@@ -3,13 +3,21 @@
 
 package com.mirror.router.api
 
-import com.mirror.pilot.api.BlockBudgetProfile
 import com.mirror.pilot.api.FallbackPilot
 import com.mirror.pilot.api.PilotAbstainKind
 import com.mirror.pilot.api.PilotAction
 import com.mirror.pilot.api.PilotConfidenceTier
 import com.mirror.pilot.api.PilotDecision
 import com.mirror.pilot.api.PilotRequest
+import com.mirror.pilot.api.asDeprecatedPilot
+import com.mirror.stepper.api.BlockBudgetProfile
+import com.mirror.stepper.api.FallbackStepper
+import com.mirror.stepper.api.MirrorStepper
+import com.mirror.stepper.api.StepperAbstainKind
+import com.mirror.stepper.api.StepperAction
+import com.mirror.stepper.api.StepperConfidenceTier
+import com.mirror.stepper.api.StepperDecision
+import com.mirror.stepper.api.StepperRequest
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,6 +34,7 @@ class RouterContractTest {
         val receipt = router.init(RouterInitConfig(packPath = "open_fallback"))
         assertTrue(receipt.ok)
         assertTrue(receipt.noDiskModelFiles)
+        assertFalse(receipt.stepperReady)
 
         val rawInput =
             "请帮我核对手机号 138-1234-5678、邮箱 alice.dev@example.com、" +
@@ -86,42 +95,88 @@ class RouterContractTest {
     }
 
     @Test
-    fun `FallbackPilot always fails closed to Abstain and placeholder slot rules hold`() {
-        val pilot = FallbackPilot()
-        assertFalse(pilot.isPilotReady())
+    fun `FallbackStepper always fails closed to Abstain and placeholder slot rules hold`() {
+        val stepper = FallbackStepper()
+        assertFalse(stepper.isStepperReady())
 
-        val req = PilotRequest(
+        val req = StepperRequest(
             goal = "Fill contact phone number and stop before payment",
             appPkg = "com.example.shop",
             blockBudget = BlockBudgetProfile.COMPACT,
             fillKeys = listOf("#FILL_PHONE#"),
-            traceId = "t_pilot_01"
+            traceId = "t_stepper_01"
         )
-        val decision = pilot.pickStep(req)
-        assertTrue(decision is PilotDecision.Abstain)
-        assertEquals(PilotAbstainKind.LOW_CONFIDENCE, decision.abstainKind)
+        val decision = stepper.pickStep(req)
+        assertTrue(decision is StepperDecision.Abstain)
+        assertEquals(StepperAbstainKind.LOW_CONFIDENCE, decision.abstainKind)
 
         val placeholderRegex = Regex("^#FILL_[A-Za-z0-9_]+#$")
-        val validPick = PilotDecision.Picked(
-            action = PilotAction.FILL,
+        val validPick = StepperDecision.Picked(
+            action = StepperAction.FILL,
             blockId = 3,
             fillKey = "#FILL_PHONE#",
-            confidenceTier = PilotConfidenceTier.HIGH_DIRECT
+            confidenceTier = StepperConfidenceTier.HIGH_DIRECT
         )
         assertTrue(placeholderRegex.matches(validPick.fillKey.orEmpty()))
         assertFalse(placeholderRegex.matches("13812345678"))
 
-        val redlineStop = PilotDecision.SafetyHandoff(
+        val redlineStop = StepperDecision.SafetyHandoff(
             redlineKind = "payment_submit",
             targetBlockId = 9
         )
         assertEquals("payment_submit", redlineStop.redlineKind)
     }
 
+    @Suppress("DEPRECATION")
+    @Test
+    fun `Deprecated MirrorPilot compatibility bridge delegates losslessly to MirrorStepper`() {
+        val fallbackPilot = FallbackPilot()
+        assertFalse(fallbackPilot.isPilotReady())
+        val fallbackDecision = fallbackPilot.pickStep(
+            PilotRequest(
+                goal = "Open settings",
+                appPkg = "com.example.settings",
+                blockBudget = com.mirror.pilot.api.BlockBudgetProfile.TIGHT,
+                traceId = "t_compat_01"
+            )
+        )
+        assertTrue(fallbackDecision is PilotDecision.Abstain)
+        assertEquals(PilotAbstainKind.LOW_CONFIDENCE, fallbackDecision.abstainKind)
+
+        val fakeStepper = object : MirrorStepper {
+            override fun pickStep(request: StepperRequest): StepperDecision =
+                StepperDecision.Picked(
+                    action = StepperAction.FILL,
+                    blockId = 7,
+                    fillKey = request.fillKeys.first(),
+                    confidenceTier = StepperConfidenceTier.HIGH_DIRECT,
+                    totalMs = 15.5
+                )
+
+            override fun isStepperReady(): Boolean = true
+        }
+        val bridgedPilot = fakeStepper.asDeprecatedPilot()
+        assertTrue(bridgedPilot.isPilotReady())
+        val bridgedPick = bridgedPilot.pickStep(
+            PilotRequest(goal = "Fill phone", appPkg = "com.demo", fillKeys = listOf("#FILL_PHONE#"))
+        )
+        assertTrue(bridgedPick is PilotDecision.Picked)
+        assertEquals(PilotAction.FILL, bridgedPick.action)
+        assertEquals(7, bridgedPick.blockId)
+        assertEquals("#FILL_PHONE#", bridgedPick.fillKey)
+        assertEquals(PilotConfidenceTier.HIGH_DIRECT, bridgedPick.confidenceTier)
+
+        val receipt = InitReceipt(ok = true, stepperReady = true)
+        assertTrue(receipt.pilotReady)
+        val health = RouterHealth(ok = true, initialized = true, stepperReady = true)
+        assertTrue(health.pilotReady)
+    }
+
     @Test
     fun `Bundled JSON schemas exist and declare canonical mirrorpce schema IDs`() {
         val expectedSchemas = mapOf(
             "schemas/action_packet_v1.1.schema.json" to "https://mirrorpce.com/schemas/action_packet_v1.1.schema.json",
+            "schemas/stepper_decision_v1.schema.json" to "https://mirrorpce.com/schemas/stepper_decision_v1.schema.json",
             "schemas/pilot_decision_v1.schema.json" to "https://mirrorpce.com/schemas/pilot_decision_v1.schema.json",
             "schemas/user_overlay_v1.schema.json" to "https://mirrorpce.com/schemas/user_overlay_v1.schema.json",
         )

@@ -1,4 +1,4 @@
-# Third-Party Notices (Mirror-Router & Mirror-Pilot Proprietary SDK)
+# Third-Party Notices (Mirror-Router & Mirror-Stepper Proprietary SDK)
 
 This SDK integrates and distributes software components and open-weight model architectures from the following upstream projects. All required upstream copyright notices, license texts, and modification disclosures are preserved in full under [`licenses/`](./licenses/).
 
@@ -17,7 +17,7 @@ This SDK integrates and distributes software components and open-weight model ar
 
 - Per **Apache License 2.0 §4(b)–(d)** and **MIT License**:
   1. Upstream model architectures and original base weights remain licensed under **Apache License 2.0**.
-  2. Proprietary routing assets, model adaptation deltas (`Mirror-Router` and `Mirror-Pilot` closed-source increments sharing the base runtime), native orchestration engine (`libmirror_router.so`), and `.mrpack` container remain permanently closed-source and proprietary to **JadeAurum (玉可金)**; they are authorized for bundled distribution with the official **Mirror Origin** (`MirrorPCE`) release only and are not distributed as a standalone free binary SDK to external developers (enterprise/OEM inquiries: `contact@mirrorpce.com`). The narrow interface contract (`router-api`) is separately licensed under **Apache License 2.0**.
+  2. Proprietary routing assets, model adaptation deltas (`Mirror-Router` and `Mirror-Stepper` closed-source increments sharing the base runtime), native orchestration engine (`libmirror_router.so`), and `.mrpack` container remain permanently closed-source and proprietary to **JadeAurum (玉可金)**; they are authorized for bundled distribution with the official **Mirror Origin** (`MirrorPCE`) release only and are not distributed as a standalone free binary SDK to external developers (enterprise/OEM inquiries: `contact@mirrorpce.com`). The narrow interface contract (`router-api`) is separately licensed under **Apache License 2.0**.
   3. All required upstream license texts and direct dependency notices are bundled under `licenses/` (and `META-INF/licenses/` inside the `.aar` archive) and verified by automated release CI gates; full transitive binary SBOM verification and independent legal sign-off remain tracked commercial GA prerequisites.
   4. Direct dynamic dependencies (`NEEDED`) verified on `libmirror_router.so` (`arm64-v8a`) consist of:
      - Bundled inference libraries: `libMNN.so`, `libMNN_Express.so`, `libllm.so` (Apache License 2.0);
